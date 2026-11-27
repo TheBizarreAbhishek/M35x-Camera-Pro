@@ -1,0 +1,6 @@
+id=bizarre_m35x_camera
+name=M35x Camera Pro (4K60 + VDIS)
+version=v1.0
+versionCode=100
+author=Abhishek Babu (@TheBizarreAbhishek)
+description=Standalone camera & universal 4K60 media module for Samsung Galaxy M35 (Exynos 1380, One UI 9): unlocks 4K60 (with VDIS), FHD60 VDIS, FHD120, LOG Video + 3D LUT, Dual Recording, Camera Assistant, Multi-AF, HDR10+, Expert RAW, plus universal 4K60 H.264/HEVC/VP9 hardware playback across Gallery/YouTube/apps. Works cleanly on both permanent root and temporary root.
