@@ -66,6 +66,7 @@ if [ "$MODE" = "--live" ] && has_susfs_mnt && probe_normal_mnt; then
   pkill -f '[c]ameraserver' 2>/dev/null
   am force-stop com.sec.android.app.camera 2>/dev/null
   am force-stop com.google.android.youtube 2>/dev/null
+  sleep 1
   Z=$(ps -A | grep -E ' zygote64$' | head -1 | awk '{print $2}')
   for t in $TARGETS /dev/bizarrecam; do
     $NS umount -l "$t" 2>/dev/null
