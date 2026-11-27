@@ -7,6 +7,11 @@ DEV=$(getprop ro.product.device)
 ONEUI=$(getprop ro.build.version.oneui)
 KVER=$(uname -r)
 
+DVFS_MODE_LABEL="Standalone Mode (stock kernel -> userspace Camera DVFS helper)"
+for _d in /proc/device-tree/exynos_is*/is_dvfs/table0/rear_single_video_uhd60_m2m; do
+  [ -f "$_d" ] && { DVFS_MODE_LABEL="Kernel Mode (native kernel 4K60 is_dvfs detected)"; break; }
+done
+
 ui_print " "
 ui_print "=========================================="
 ui_print "  M35x Camera Pro + Universal 4K60 Media  "
@@ -15,6 +20,7 @@ ui_print "=========================================="
 ui_print "  Device : ${MODEL:-Unknown} (${DEV:-s5e8835})"
 ui_print "  One UI : ${ONEUI:-unknown}"
 ui_print "  Kernel : $KVER"
+ui_print "  Mode   : $DVFS_MODE_LABEL"
 case "$ONEUI" in
   9*) ;;
   *) ui_print "  [WARN] Built for One UI 9 (detected: ${ONEUI:-unknown})" ;;
@@ -47,7 +53,7 @@ echo "$OUT" | while IFS= read -r l; do
     XML_OK)             ui_print "  [OK] camera-feature.xml (1080p120 Pro Video + 4K60 VDIS)" ;;
     XML_FAIL)           ui_print "  [FAIL] camera-feature.xml bind-mount failed" ;;
     REFRAME_OK)         ui_print "  [OK] libauto-reframing bound live" ;;
-    REFRAME_OVERLAY)    ui_print "  [OK] libauto-reframing queued via system/lib64 overlay (needs reboot)" ;;
+    REFRAME_OVERLAY)    ui_print "  [..] libauto-reframing queued via overlay (optional; needs KSU metamodule)" ;;
     REFRAME_FAIL)       ui_print "  [WARN] libauto-reframing bind failed" ;;
     CUBE_OK)            ui_print "  [OK] LOG Video 3D LUT cube (logCubefiles) mounted" ;;
     CUBE_FAIL)          ui_print "  [WARN] LOG Video 3D LUT mount failed" ;;
@@ -56,8 +62,8 @@ echo "$OUT" | while IFS= read -r l; do
     PROP_OK)            ui_print "  [OK] Property: vendor.hal.camera.debug.uhd60.enable=true" ;;
     SUSFS_REMOUNT_OK)   ui_print "  [OK] Refreshed SUSFS-tagged boot mounts to normal mnt_id" ;;
     RESTART_OK)         ui_print "  [OK] Restarted media.c2, mediaserver, camera.provider, Camera, YouTube" ;;
-    DVFS_KERNEL_NATIVE) ui_print "  [OK] DVFS Mode: Kernel-Native (0 background daemons)" ;;
-    DVFS_DAEMON_OK)     ui_print "  [OK] DVFS Mode: Standalone Daemon (auto-boost on Camera open)" ;;
+    DVFS_KERNEL_NATIVE) ui_print "  [OK] Mode: Kernel Mode (native kernel is_dvfs active, 0 daemon)" ;;
+    DVFS_DAEMON_OK)     ui_print "  [OK] Mode: Standalone Mode (dynamic Camera DVFS daemon started)" ;;
     CAMERA_MOD_DONE)    ui_print "  [OK] All live steps finished cleanly" ;;
     *"(already bound)"*) ui_print "  [..] Already bound: ${l#*') '}" ;;
     *)                  [ -n "$l" ] && ui_print "  $l" ;;
