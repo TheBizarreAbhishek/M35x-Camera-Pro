@@ -30,4 +30,6 @@ Systemless Magisk / KernelSU module for Samsung Galaxy M35 5G (`m35x` / `s5e8835
 
 1. Download or build the module ZIP (`M35x-Camera-Pro-v1.0.zip`).
 2. Flash in **KernelSU** / **KernelSU Next** / **Magisk** / **APatch**.
-3. Reboot if prompted (live mount & service reload also runs during installation).
+   - **No metamodule required** for 4K60 Video, VDIS, Pro Camera, or 4K60 HDR YouTube playback (a KernelSU metamodule like `meta-overlayfs` is only optional if you want the extra `system/lib64/libauto-reframing-arm64-v8a.so` overlay).
+   - **Keep "Unmount modules by default" ON** — `service.sh` and `apply.sh` automatically promote pre-decrypt SUSFS mounts (`mnt_id >= 2000000000`) to normal mount IDs after unlock so Camera and YouTube see all module files without turning off KSU unmount.
+3. Reboot once so boot hooks settle cleanly.

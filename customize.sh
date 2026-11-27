@@ -54,6 +54,7 @@ echo "$OUT" | while IFS= read -r l; do
     FF_OK)              ui_print "  [OK] floating_feature camera flags patched cleanly" ;;
     FF_FAIL)            ui_print "  [FAIL] floating_feature bind-mount failed" ;;
     PROP_OK)            ui_print "  [OK] Property: vendor.hal.camera.debug.uhd60.enable=true" ;;
+    SUSFS_REMOUNT_OK)   ui_print "  [OK] Refreshed SUSFS-tagged boot mounts to normal mnt_id" ;;
     RESTART_OK)         ui_print "  [OK] Restarted media.c2, mediaserver, camera.provider, Camera, YouTube" ;;
     DVFS_KERNEL_NATIVE) ui_print "  [OK] DVFS Mode: Kernel-Native (0 background daemons)" ;;
     DVFS_DAEMON_OK)     ui_print "  [OK] DVFS Mode: Standalone Daemon (auto-boost on Camera open)" ;;

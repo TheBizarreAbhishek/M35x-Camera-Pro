@@ -29,6 +29,51 @@ bind_file() {
   fi
 }
 
+# Wait: if running --live and existing mounts were flagged with SUSFS DEFAULT_KSU_MNT_ID (>= 2000000000)
+# during early pre-decrypt boot, lazily replace them once new mounts get normal IDs (< 2000000000)
+# so apps aren't silently bypassed by SUSFS __lookup_mnt() even with kernel_umount=1.
+TARGETS="/vendor/lib64/libExynosC2H264Enc.so /vendor/lib64/libExynosC2HevcEnc.so /vendor/lib64/libExynosC2H264Dec.so /vendor/lib64/libExynosC2HevcDec.so /vendor/lib64/libExynosC2Vp9Dec.so /vendor/lib64/libexynosv4l2.so /vendor/lib64/libExynosC2ComponentStore.so /vendor/lib64/hw/camera.s5e8835.so /vendor/lib64/libsamsungcamerahwl_impl.so /vendor/etc/media_codecs_c2.xml /vendor/etc/media_codecs_performance_c2.xml /system/cameradata/camera-feature.xml /system/cameradata/logCubefiles /system/etc/floating_feature.xml /system/lib64/libauto-reframing-arm64-v8a.so"
+
+has_susfs_mnt() {
+  $NS sh -c '
+    while read -r mid _ _ _ mp _; do
+      case "$mp" in
+        /dev/bizarrecam|/system/cameradata/camera-feature.xml|/system/etc/floating_feature.xml|/vendor/etc/media_codecs_c2.xml|/vendor/lib64/hw/camera.s5e8835.so)
+          [ "$mid" -ge 2000000000 ] 2>/dev/null && exit 0
+          ;;
+      esac
+    done < /proc/self/mountinfo
+    exit 1
+  '
+}
+
+probe_normal_mnt() {
+  _pb=/dev/.bcam_probe
+  $NS sh -c "mkdir -p $_pb && mount -t tmpfs tmpfs $_pb" 2>/dev/null || return 1
+  _ok=1
+  _mid=$($NS sh -c "while read -r mid _ _ _ mp _; do [ \"\$mp\" = \"$_pb\" ] && echo \"\$mid\" && break; done < /proc/self/mountinfo")
+  [ -n "$_mid" ] && [ "$_mid" -lt 2000000000 ] 2>/dev/null && _ok=0
+  $NS umount -l "$_pb" 2>/dev/null
+  rmdir "$_pb" 2>/dev/null
+  return $_ok
+}
+
+if [ "$MODE" = "--live" ] && has_susfs_mnt && probe_normal_mnt; then
+  pkill -f 'samsung.hardware.media.c2' 2>/dev/null
+  pkill -f 'android.hardware.media.omx' 2>/dev/null
+  pkill -f '[m]ediaserver' 2>/dev/null
+  pkill -f '[v]endor.samsung.hardware.camera.provider' 2>/dev/null
+  pkill -f '[c]ameraserver' 2>/dev/null
+  am force-stop com.sec.android.app.camera 2>/dev/null
+  am force-stop com.google.android.youtube 2>/dev/null
+  Z=$(ps -A | grep -E ' zygote64$' | head -1 | awk '{print $2}')
+  for t in $TARGETS /dev/bizarrecam; do
+    $NS umount -l "$t" 2>/dev/null
+    [ -n "$Z" ] && /system/bin/nsenter -t "$Z" -m -- umount -l "$t" 2>/dev/null
+  done
+  say SUSFS_REMOUNT_OK
+fi
+
 # Bounded 80M tmpfs so permanent root never triggers bogus 2GB/RAM storage full bugs.
 ismnt "$STG" || $NS sh -c "mkdir -p $STG && mount -t tmpfs -o size=80M,mode=755 tmpfs $STG" 2>>"$LOG"
 ismnt "$STG" || { say "ERR: tmpfs failed"; exit 1; }
