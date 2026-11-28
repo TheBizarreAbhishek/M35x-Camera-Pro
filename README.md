@@ -1,6 +1,6 @@
 # M35x Camera Pro (4K60 + VDIS)
 
-Systemless Magisk / KernelSU module for Samsung Galaxy M35 5G (`m35x` / `s5e8835`, Android 15 / One UI 7) enabling **4K 60fps video recording**, **VDIS stabilization**, **Auto-Reframing**, **Camera Pro features**, and **4K60 hardware media playback** (`H.264`, `HEVC`, `VP9`) without crashes.
+Systemless Magisk / KernelSU module for Samsung Galaxy M35 5G (`m35x` / `s5e8835`, Android 17 / One UI 9) enabling **4K 60fps video recording**, **VDIS stabilization**, **Auto-Reframing**, **Camera Pro features**, and **4K60 hardware media playback** (`H.264`, `HEVC`, `VP9`) without crashes.
 
 **Author:** Abhishek Babu ([@TheBizarreAbhishek](https://github.com/TheBizarreAbhishek))
 
